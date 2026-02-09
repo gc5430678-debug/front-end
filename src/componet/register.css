@@ -1,0 +1,61 @@
+.contener{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 8rem;
+}
+
+.register{
+    background-color: rgb(5, 41, 150);
+    padding: 14px;
+    color: white;
+    border-radius: 10px;
+    width: 500px;
+    height: 320px;
+    box-shadow: 0 0 10px blue;
+}
+.form{
+    display: grid;
+    gap: 19px;
+}
+.input{
+    display: grid;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    text-align: center;
+}
+.form input{
+    padding: 10px;
+    border: 0;
+    border-radius: 10px;
+    text-align: center;
+}
+
+.buton{
+    width: 100px;
+    padding: 10px;
+    border: 0;
+    font-weight: bold;
+    border-radius: 10px;
+    cursor: pointer;
+}
+.cont-bt{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.link a{
+    color: white;
+    text-decoration: none;
+    background-color: rgb(18, 19, 19);
+    padding: 6px;
+    font-weight: bold;
+    border-radius: 10px;
+}
+.link{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 40px;
+}

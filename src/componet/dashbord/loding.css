@@ -1,0 +1,24 @@
+.dashbored{
+    position: fixed;
+    top: -1px;
+    width: 97%;
+    background-color: rgb(3, 34, 122);
+    padding: 10px;
+    margin: 10px;
+    border-radius: 10px;
+    color: white;
+    box-shadow: 0 0 10px inset rgb(1, 213, 255);
+   
+}
+.linke{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 160px;
+}
+.linke a{
+     font-weight: bold;
+     font-size: large;   
+    text-decoration: none;
+    color: white;
+}

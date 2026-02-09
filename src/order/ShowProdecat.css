@@ -1,0 +1,72 @@
+.blue-table {
+    width: 120%;
+    border-collapse: collapse;
+    background: #0b1c2d;
+    color: #fff;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+}
+
+.blue-table thead {
+    background: #102a43;
+}
+
+.blue-table th,
+.blue-table td {
+    padding: 14px;
+    text-align: center;
+}
+
+.blue-table th {
+    font-size: 15px;
+    letter-spacing: 1px;
+}
+
+.blue-table tbody tr {
+    border-bottom: 1px solid #1c3d5a;
+    transition: background 0.3s;
+}
+
+.blue-table tbody tr:hover {
+    background: #163a5f;
+}
+
+.table-img {
+    width: 60px;
+    height: 60px;
+    object-fit: cover;
+    border-radius: 8px;
+}
+
+/* الأزرار */
+.btn {
+    padding: 6px 12px;
+    border-radius: 6px;
+    border: none;
+    cursor: pointer;
+    color: white;
+    margin: 0 4px;
+}
+
+.btn.edit {
+    background: #3b82f6;
+}
+
+.btn.delete {
+    background: #ef4444;
+}
+
+.all-numer{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.numper{
+    background-color: #ef4444;
+    padding: 6px;
+    width: 20px;
+    height: 20px;
+    text-align: center;
+    border-radius: 50%;
+}

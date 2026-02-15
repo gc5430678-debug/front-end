@@ -1,7 +1,17 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useCallback } from "react";
 import axios from "axios";
-import { useLocation } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import "./delvreOrder.css";
+
+const API = "https://back-end-nodejs-production-fdc5.up.railway.app/api";
+const BASE_URL = "https://back-end-nodejs-production-fdc5.up.railway.app";
+
+const formatPrice = (n) => (n || 0).toLocaleString("ar-IQ");
+
+const getImageSrc = (img) => {
+  if (!img) return "";
+  return img.startsWith("http") ? img : `${BASE_URL}${img}`;
+};
 
 export default function DelverOrders() {
   const location = useLocation();
@@ -9,96 +19,185 @@ export default function DelverOrders() {
 
   const [delver, setDelver] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [summaries, setSummaries] = useState([]);
+  const [grandTotal, setGrandTotal] = useState(0);
+  const [clearing, setClearing] = useState(false);
 
-  useEffect(() => {
-    fetchDelverData();
-  }, [email]);
-
-  const fetchDelverData = async () => {
+  const fetchDelverData = useCallback(async () => {
+    if (!email) return;
     try {
-      const res = await axios.get(
-        "https://back-end-nodejs-production-d9de.up.railway.app/api/delver/all"
-      );
-
-      const found = res.data.users.find(u => u.email === email);
-      setDelver(found);
+      const { data } = await axios.get(`${API}/delver/all`);
+      const found = data.users?.find((u) => u.email === email);
+      setDelver(found ?? null);
     } catch (err) {
-      console.log("خطأ في جلب بيانات المندوب:", err);
+      console.error("خطأ في جلب بيانات المندوب:", err);
+      setDelver(null);
     } finally {
       setLoading(false);
     }
+  }, [email]);
+
+  const fetchSummaries = useCallback(async () => {
+    if (!email) return;
+    try {
+      const { data } = await axios.get(`${API}/delver/order-summaries`, {
+        params: { delverEmail: email },
+      });
+      if (data.success) {
+        setSummaries(data.summaries || []);
+        setGrandTotal(data.grandTotal || 0);
+      }
+    } catch (err) {
+      console.error("خطأ في جلب الملخصات:", err);
+    }
+  }, [email]);
+
+  useEffect(() => {
+    fetchDelverData();
+  }, [fetchDelverData]);
+
+  useEffect(() => {
+    fetchSummaries();
+  }, [fetchSummaries]);
+
+  const clearSummaries = async () => {
+    if (!window.confirm("هل أنت متأكد من تصفير الحساب؟ سيتم حذف كل الملخصات نهائياً."))
+      return;
+    setClearing(true);
+    try {
+      const { data } = await axios.post(`${API}/delver/clear-order-summaries`, {
+        delverEmail: email,
+      });
+      if (data.success) {
+        setSummaries([]);
+        setGrandTotal(0);
+        alert("✅ تم تصفير الحساب بنجاح");
+      } else {
+        alert("❌ " + (data.message || "فشل العملية"));
+      }
+    } catch {
+      alert("❌ فشل الاتصال بالسيرفر");
+    } finally {
+      setClearing(false);
+    }
   };
 
-  if (loading) return <div className="dlevry">⏳ جاري التحميل...</div>;
-  if (!delver) return <div className="dlevry">❌ لا توجد بيانات</div>;
-
-  const totalPrice = delver.products.reduce(
-    (sum, p) => sum + p.price * p.quantity,
-    0
-  );
-
+  if (loading) {
     return (
-      <>
-      
-    <div className="mandob">
-      <h2 className="h2">📄 بيانات المندوب</h2>
-
-      <div className="delver-card">
-        <p className="pc"><strong>👤 الاسم:</strong> {delver.name}</p>
-        <p className="p"><strong>📧 الإيميل:</strong> {delver.email}</p>
-        <p className="p"><strong>📞 الهاتف:</strong> {delver.phone}</p>
-      </div>
-
-      <h3 className="cat">
-        📦 المنتجات المرسلة إليه
-      </h3>
-
-      {delver.products.length === 0 && (
-        <p style={{ textAlign: "center" }}>لا توجد منتجات</p>
-      )}
-
-      {delver.products.map((item, index) => (
-          <div key={index} className="delver-card">
-              
-
-              <div className="storg">
-              <p className="ps"><strong>👤 الزبون: </strong> {item.clientName}</p>
-                  <p className="p"><strong>📞 هاتف الزبون:</strong> {item.clientPhone}</p>
-              </div>
-              
-
-          <img
-            src={
-              item.image.startsWith("http")
-                ? item.image
-                : `https://back-end-nodejs-production-d9de.up.railway.app${item.image}`
-            }
-            alt={item.title}
-            style={{
-              width: "100%",
-              maxHeight: "180px",
-              objectFit: "cover",
-              borderRadius: "8px",
-              marginBottom: "10px"
-            }}
-          />
-            <div style={{textAlign:"center",backgroundColor:"GrayText",borderRadius:"10px"}}>   
-          <p className="p" style={{color:"white"}}><strong style={{color:"white"}}>  🛒 المنتج:  </strong> {item.title} </p>
-          <p className="p" style={{color:"white"}}><strong style={{color:"white"}}> 🔢 الكمية:</strong> {item.quantity}</p>
-          <p className="p"><strong> 💰 السعر:</strong> {item.price} د.ع</p>
-          </div>
-          <p className="p">
-            <strong>📦 الحالة:</strong>{" "}
-            {item.accepted ? "✅ مقبول" : "⏳ قيد الانتظار"}
-          </p>
+      <div className="delver-page">
+        <div className="loading-state">
+          <div className="loading-spinner" />
+          <p>جاري التحميل...</p>
         </div>
-      ))}
+      </div>
+    );
+  }
 
-      <h3 style={{ textAlign: "center", marginTop: "20px" }}>
-        💵 المجموع الكلي: {totalPrice} د.ع
-      </h3>
-      
+  if (!delver) {
+    return (
+      <div className="delver-page">
+        <div className="empty-state">لا توجد بيانات لهذا المندوب</div>
+      </div>
+    );
+  }
+
+  const totalPrice = delver.products
+    ?.filter((p) => p.accepted)
+    ?.reduce((sum, p) => sum + p.price * p.quantity, 0) ?? 0;
+
+  const products = delver.products || [];
+
+  return (
+    <div className="delver-page">
+      <div className="delver-container">
+        <Link to="/delvre" className="back-link">
+          ← العودة للمندوبين
+        </Link>
+        {/* Header */}
+        <header className="page-header">
+          <h1 className="page-title">بيانات المندوب</h1>
+          <p className="page-subtitle">عرض الطلبات والملخص المالي</p>
+        </header>
+
+        {/* Delver Info Card */}
+        <section className="section">
+          <div className="info-card">
+            <div className="info-card-header">
+              <div className="avatar">{delver.name?.charAt(0) || "?"}</div>
+              <div className="info-card-title">
+                <h2>{delver.name}</h2>
+                <span className="badge">المندوب</span>
+              </div>
             </div>
-            </>
+            <div className="info-grid">
+              <div className="info-item">
+                <span className="info-label">البريد الإلكتروني</span>
+                <span className="info-value">{delver.email}</span>
+              </div>
+              <div className="info-item">
+                <span className="info-label">رقم الهاتف</span>
+                <span className="info-value">{delver.phone}</span>
+              </div>
+              <div className="info-item info-item-highlight">
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Order Summaries Section */}
+        <section className="section">
+          <h2 className="section-title">ملخص الطلبات المحفوظة</h2>
+          {summaries.length === 0 ? (
+            <div className="empty-card">
+              <span className="empty-icon">📋</span>
+              <p>لا توجد طلبات محفوظة</p>
+            </div>
+          ) : (
+            <div className="summaries-list">
+              {summaries.map((s, i) => (
+                <div key={s._id || i} className="summary-card">
+                  <div className="summary-card-header">
+                    <h3 className="summary-client">{s.clientName}</h3>
+                    <span className="summary-badge">
+                      {(s.items || []).length} منتج
+                    </span>
+                  </div>
+                  <ul className="summary-items">
+                    {(s.items || []).map((it, j) => (
+                      <li key={j} className="summary-item">
+                        <span>{it.name}</span>
+                        <span className="summary-item-detail">
+                          {it.quantity} × {formatPrice(it.price)} = {formatPrice(it.subtotal)} د.ع
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                  <div className="summary-total">
+                    <span>سعر كلي للزبون</span>
+                    <strong>{formatPrice(s.totalPrice)} د.ع</strong>
+                  </div>
+                </div>
+              ))}
+              <div className="grand-total-card">
+                <span className="grand-total-label">مجموع أسعار الكل</span>
+                <span className="grand-total-value">{formatPrice(grandTotal)} د.ع</span>
+              </div>
+              <button
+                type="button"
+                className="btn btn-danger"
+                onClick={clearSummaries}
+                disabled={clearing}
+              >
+                {clearing ? "جاري التصفير..." : "تصفير حساب"}
+              </button>
+            </div>
+          )}
+        </section>
+
+        {/* Products Section */}
+        
+         
+      </div>
+    </div>
   );
 }

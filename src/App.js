@@ -11,11 +11,10 @@ export default function App() {
   return (
     <div className='App'>
         <Routes>
-          <Route path='/' element={<Regstr />} />
-          <Route path='/login' element={<Login />} />
+        
 
           {/* لوحة التحكم مع مسارات فرعية */}
-          <Route path='/dashbord' element={<Dashpored />}>
+          <Route path='/' element={<Dashpored />}>
             <Route index element={<Order />} /> {/* يظهر تلقائياً عند الدخول إلى /dashbord */}
           <Route path='order' element={<Order />} /> 
           <Route path='delvre' element={<Delvery />} />

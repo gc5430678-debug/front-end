@@ -1,7 +1,9 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import axios from "axios";
 import "./delrey.css";
-import axios from 'axios';
-import { Link, Outlet } from "react-router-dom";
+
+const API = "https://back-end-nodejs-production-fdc5.up.railway.app/api";
 
 export default function Delvery() {
   const [delvers, setDelvers] = useState([]);
@@ -13,48 +15,62 @@ export default function Delvery() {
 
   const fetchDelvers = async () => {
     try {
-      const res = await axios.get(
-        "https://back-end-nodejs-production-d9de.up.railway.app/api/delver/all"
-      );
-
-      const verified = res.data.users.filter(user => user.verified);
+      const { data } = await axios.get(`${API}/delver/all`);
+      const verified = (data.users || []).filter((u) => u.verified);
       setDelvers(verified);
     } catch (err) {
-      console.log("خطأ في جلب المندوبين:", err);
+      console.error("خطأ في جلب المندوبين:", err);
     } finally {
       setLoading(false);
     }
   };
 
   if (loading) {
-    return <div className="dlevry">⏳ جاري التحميل...</div>;
+    return (
+      <div className="delvery-page">
+        <div className="delvery-loading">
+          <div className="delvery-loading-spinner" />
+          <p>جاري التحميل...</p>
+        </div>
+      </div>
+    );
   }
 
   return (
-    <>
-    <div className='dlevry'>
-      <h2 style={{ textAlign: "center", marginBottom: "20px" }}>
-        🚚 قائمة المندوبين
-      </h2>
+    <div className="delvery-page">
+      <header className="delvery-header">
+        <h1 className="delvery-title">قائمة المندوبين</h1>
+        <p className="delvery-subtitle">{delvers.length} مندوب موثق</p>
+      </header>
 
-      {delvers.map(delver => (
-        <div key={delver._id} className="delver-car">
-          <Link
-            to={`/delver-orders?email=${delver.email}`}
-            style={{ textDecoration: "none", color: "inherit" }}
-          >
-            <p className='pe'><strong>👤 الاسم:</strong> {delver.name}</p>
-            <p className='pr'><strong> الإيميل:</strong> {delver.email}</p>
-            <p className='pr'><strong>📞 الهاتف:</strong> {delver.phone}</p>
-          </Link>
+      {delvers.length === 0 ? (
+        <div className="delvery-empty">
+          <p style={{ fontSize: "2rem", marginBottom: 12 }}>🚚</p>
+          <p>لا يوجد مندوبين موثقين</p>
         </div>
-
-      ))}
-         
-
-   
-      </div>
-    
-    </>
+      ) : (
+        <div className="delvers-grid">
+          {delvers.map((delver) => (
+            <Link
+              key={delver._id}
+              to={`/delver-orders?email=${delver.email}`}
+              className="delver-card"
+            >
+              <div className="delver-card-inner">
+                <div className="delver-avatar">
+                  {delver.name?.charAt(0) || "?"}
+                </div>
+                <div className="delver-info">
+                  <h3 className="delver-name">{delver.name}</h3>
+                  <p className="delver-email">{delver.email}</p>
+                  <p className="delver-phone">📞 {delver.phone}</p>
+                </div>
+                <span className="delver-arrow">←</span>
+              </div>
+            </Link>
+          ))}
+        </div>
+      )}
+    </div>
   );
 }
